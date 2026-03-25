@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>柳川まちアプリ — YANAGAWA QUEST</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;500;700&family=Shippori+Mincho:wght@400;500;700&family=DM+Serif+Display:ital@0;1&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+–ink:    #07090f;
+–deep:   #0b1120;
+–navy:   #0f1e35;
+–panel:  #141f35;
+–gold:   #c8973a;
+–gold2:  #e8b84b;
+–gold-l: #f5dfa0;
+–teal:   #2dd4bf;
+–water:  #6eb5d4;
+–slate:  #8899aa;
+–mist:   #c0ccd8;
+–white:  #f5f0eb;
+–serif-jp: ‘Shippori Mincho’, ‘Noto Serif JP’, serif;
+–serif-en: ‘Cormorant Garamond’, ‘DM Serif Display’, serif;
+}
+
+html { scroll-behavior: smooth; }
+body { background: var(–ink); color: var(–white); font-family: var(–serif-jp); overflow-x: hidden; }
+
+/* NAV */
+nav {
+position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+padding: 22px 48px;
+display: flex; align-items: center; justify-content: space-between;
+transition: background 0.4s, backdrop-filter 0.4s;
+}
+nav.scrolled {
+background: rgba(7,9,15,0.88);
+backdrop-filter: blur(20px);
+border-bottom: 1px solid rgba(200,151,58,0.15);
+}
+.nav-logo { font-size: 13px; letter-spacing: 0.2em; color: var(–gold); text-decoration: none; }
+.nav-links { display: flex; gap: 32px; list-style: none; }
+.nav-links a { font-size: 12px; letter-spacing: 0.15em; color: var(–mist); text-decoration: none; transition: color 0.2s; }
+.nav-links a:hover { color: var(–gold2); }
+.nav-cta { font-size: 12px; letter-spacing: 0.12em; padding: 7px 18px; border: 1px solid var(–gold); color: var(–gold); text-decoration: none; border-radius: 2px; transition: background 0.2s, color 0.2s; }
+.nav-cta:hover { background: var(–gold); color: var(–ink); }
+
+/* HERO */
+#hero {
+position: relative; min-height: 100vh;
+display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+padding: 0 10vw; overflow: hidden;
+}
+.hero-bg {
+position: absolute; inset: 0;
+background:
+radial-gradient(ellipse 80% 60% at 70% 40%, rgba(109,181,212,0.06) 0%, transparent 70%),
+radial-gradient(ellipse 40% 80% at 10% 80%, rgba(200,151,58,0.04) 0%, transparent 60%),
+linear-gradient(160deg, #07090f 0%, #0b1628 50%, #07090f 100%);
+}
+.hero-water {
+position: absolute; inset: 0; opacity: 0.04;
+background-image: repeating-linear-gradient(0deg, transparent, transparent 38px, rgba(109,181,212,0.6) 38px, rgba(109,181,212,0.6) 39px);
+}
+
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(1.5)} }
+@keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+
+.hero-badge {
+display: inline-flex; align-items: center; gap: 10px;
+border: 1px solid rgba(200,151,58,0.4); padding: 6px 16px; border-radius: 100px;
+font-size: 11px; letter-spacing: 0.22em; color: var(–gold); margin-bottom: 48px;
+opacity: 0; transform: translateY(20px); animation: fadeUp 0.8s 0.2s forwards;
+}
+.hero-badge span { width: 6px; height: 6px; background: var(–gold2); border-radius: 50%; animation: pulse 2s infinite; }
+.hero-sub { font-size: clamp(13px,1.2vw,15px); letter-spacing: 0.25em; color: var(–water); margin-bottom: 24px; opacity: 0; transform: translateY(20px); animation: fadeUp 0.8s 0.4s forwards; }
+.hero-title { font-size: clamp(56px,9vw,120px); font-weight: 300; line-height: 1.1; letter-spacing: -0.02em; margin-bottom: 8px; opacity: 0; transform: translateY(30px); animation: fadeUp 1s 0.5s forwards; }
+.hero-title em { font-style: italic; color: var(–gold2); font-family: var(–serif-en); font-weight: 300; }
+.hero-title2 { font-size: clamp(52px,8.5vw,114px); font-weight: 700; line-height: 1.0; color: var(–gold2); letter-spacing: -0.01em; margin-bottom: 40px; opacity: 0; transform: translateY(30px); animation: fadeUp 1s 0.7s forwards; }
+.hero-desc { max-width: 480px; font-size: clamp(14px,1.3vw,17px); line-height: 2.0; color: var(–mist); letter-spacing: 0.05em; margin-bottom: 56px; opacity: 0; transform: translateY(20px); animation: fadeUp 0.8s 0.9s forwards; }
+.hero-desc strong { color: var(–white); font-weight: 500; }
+
+.hero-actions { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; margin-bottom: 80px; opacity: 0; transform: translateY(20px); animation: fadeUp 0.8s 1.1s forwards; }
+.btn-primary { display: inline-flex; align-items: center; gap: 8px; padding: 14px 32px; background: var(–gold); color: var(–ink); font-size: 13px; letter-spacing: 0.12em; text-decoration: none; border-radius: 2px; transition: background 0.2s, transform 0.2s; font-family: var(–serif-jp); }
+.btn-primary:hover { background: var(–gold2); transform: translateY(-2px); }
+.btn-ghost { font-size: 13px; letter-spacing: 0.1em; color: var(–mist); text-decoration: none; transition: color 0.2s; }
+.btn-ghost:hover { color: var(–white); }
+
+.hero-stats { display: flex; gap: 48px; opacity: 0; animation: fadeUp 0.8s 1.3s forwards; }
+.stat-item { display: flex; flex-direction: column; gap: 4px; }
+.stat-num { font-family: var(–serif-en); font-size: clamp(28px,3vw,42px); font-weight: 300; color: var(–gold2); letter-spacing: -0.02em; }
+.stat-label { font-size: 9px; letter-spacing: 0.3em; color: var(–slate); }
+
+/* SECTION COMMON */
+.section-label { display: flex; align-items: center; gap: 12px; font-size: 10px; letter-spacing: 0.35em; color: var(–slate); margin-bottom: 20px; }
+.section-label::before { content:’’; display:block; width:24px; height:1px; background:var(–gold); }
+
+.reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.7s ease, transform 0.7s ease; }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* ORIGIN */
+#origin { padding: 120px 10vw; background: var(–ink); }
+.origin-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: start; }
+.origin-text h2 { font-size: clamp(28px,3.5vw,48px); font-weight: 300; line-height: 1.4; margin-bottom: 24px; }
+.origin-text h2 em { font-style: italic; color: var(–gold2); font-family: var(–serif-en); }
+.origin-text p { font-size: 15px; line-height: 2.1; color: var(–mist); margin-bottom: 16px; }
+.origin-cards { display: flex; flex-direction: column; gap: 16px; }
+.origin-card { padding: 24px; border: 1px solid rgba(200,151,58,0.15); border-radius: 4px; background: rgba(15,30,53,0.5); transition: border-color 0.3s; }
+.origin-card:hover { border-color: rgba(200,151,58,0.4); }
+.origin-card-num { font-family: var(–serif-en); font-size: 11px; letter-spacing: 0.3em; color: var(–gold); display: block; margin-bottom: 10px; }
+.origin-card h3 { font-size: 14px; font-weight: 500; line-height: 1.6; margin-bottom: 8px; color: var(–white); }
+.origin-card p { font-size: 13px; line-height: 1.8; color: var(–slate); }
+
+/* QUESTS */
+#quests { padding: 120px 10vw; background: linear-gradient(180deg, var(–ink) 0%, var(–deep) 50%, var(–ink) 100%); }
+.quests-header { text-align: center; max-width: 640px; margin: 0 auto 64px; }
+.quests-header h2 { font-size: clamp(32px,4vw,56px); font-weight: 300; margin-bottom: 20px; }
+.quests-header p { font-size: 14px; line-height: 2.0; color: var(–mist); }
+.quest-list { display: flex; flex-direction: column; gap: 2px; max-width: 900px; margin: 0 auto; }
+.quest-item { display: grid; grid-template-columns: 64px 1fr 32px; gap: 24px; align-items: start; padding: 36px 28px; border: 1px solid rgba(200,151,58,0.1); border-radius: 4px; background: rgba(11,17,32,0.6); transition: border-color 0.3s, background 0.3s; cursor: default; }
+.quest-item:hover { border-color: rgba(200,151,58,0.3); background: rgba(20,31,53,0.8); }
+.quest-num { font-family: var(–serif-en); font-size: 32px; font-weight: 300; color: var(–gold); opacity: 0.5; line-height: 1; padding-top: 4px; }
+.quest-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.quest-tag { font-size: 10px; letter-spacing: 0.15em; padding: 3px 10px; border-radius: 100px; background: rgba(200,151,58,0.1); color: var(–gold); border: 1px solid rgba(200,151,58,0.25); }
+.quest-tag.teal { background: rgba(45,212,191,0.1); color: var(–teal); border-color: rgba(45,212,191,0.25); }
+.quest-tag.water { background: rgba(110,181,212,0.1); color: var(–water); border-color: rgba(110,181,212,0.25); }
+.quest-title { font-size: clamp(18px,2vw,24px); font-weight: 500; margin-bottom: 12px; line-height: 1.4; }
+.quest-desc { font-size: 14px; line-height: 1.9; color: var(–mist); margin-bottom: 16px; }
+.quest-rewards { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.quest-reward { font-size: 11px; letter-spacing: 0.1em; padding: 4px 12px; border-radius: 2px; background: rgba(200,151,58,0.08); color: var(–gold-l); border: 1px solid rgba(200,151,58,0.2); }
+.quest-quote { padding: 16px 20px; border-left: 2px solid var(–gold); background: rgba(200,151,58,0.04); border-radius: 0 4px 4px 0; }
+.quest-quote-author { font-size: 10px; letter-spacing: 0.2em; color: var(–gold); display: block; margin-bottom: 8px; }
+.quest-quote p { font-size: 13px; line-height: 1.9; color: var(–mist); font-style: italic; }
+.quest-arrow { color: var(–gold); opacity: 0.4; padding-top: 8px; }
+
+/* CONTEST */
+#contest { padding: 80px 10vw; background: var(–deep); }
+.contest-inner { max-width: 900px; margin: 0 auto; }
+.contest-inner h2 { font-size: clamp(26px,3vw,40px); font-weight: 300; margin-bottom: 16px; }
+.contest-inner h2 em { font-style:italic; color:var(–gold2); font-family: var(–serif-en); }
+.contest-inner > p { font-size:14px; line-height:2.0; color:var(–mist); margin-bottom:40px; max-width:600px; }
+.contest-flow { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:32px; }
+.flow-step { background:rgba(15,30,53,0.6); border:1px solid rgba(200,151,58,0.15); border-radius:4px; padding:20px 16px; }
+.flow-step-num { font-family:var(–serif-en); font-size:11px; letter-spacing:0.3em; color:var(–gold); margin-bottom:10px; }
+.flow-step-title { font-size:13px; font-weight:500; color:var(–white); margin-bottom:6px; line-height:1.5; }
+.flow-step-desc { font-size:12px; line-height:1.7; color:var(–slate); }
+.contest-note { font-size:13px; line-height:1.9; color:var(–mist); padding:16px 20px; border-left:2px solid var(–teal); background:rgba(45,212,191,0.04); border-radius:0 4px 4px 0; }
+
+/* CHARACTERS */
+#characters { padding: 120px 10vw; background: linear-gradient(180deg, var(–ink) 0%, var(–deep) 100%); }
+.chars-header { max-width: 560px; margin-bottom: 64px; }
+.chars-header h2 { font-size: clamp(28px,3.5vw,48px); font-weight: 300; margin-bottom: 20px; }
+.chars-header p { font-size: 14px; line-height: 2.0; color: var(–mist); }
+.chars-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+.char-card { padding: 28px; border: 1px solid rgba(200,151,58,0.12); border-radius: 4px; background: rgba(11,17,32,0.7); transition: border-color 0.3s, transform 0.3s; }
+.char-card:hover { border-color: rgba(200,151,58,0.35); transform: translateY(-3px); }
+.char-name { font-size: 18px; font-weight: 500; margin-bottom: 4px; color: var(–white); }
+.char-role { font-size: 10px; letter-spacing: 0.2em; color: var(–gold); display: block; margin-bottom: 14px; }
+.char-desc { font-size: 13px; line-height: 1.85; color: var(–mist); margin-bottom: 16px; }
+.char-quote { font-size: 12px; line-height: 1.8; color: var(–slate); font-style: italic; border-top: 1px solid rgba(200,151,58,0.1); padding-top: 14px; }
+
+/* REPORTS */
+#reports { padding: 120px 10vw; background: var(–ink); }
+.reports-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: start; max-width: 1100px; }
+.reports-text h2 { font-size: clamp(26px,3vw,42px); font-weight: 300; line-height: 1.4; margin-bottom: 20px; }
+.reports-text h2 strong { color: var(–gold2); }
+.reports-text p { font-size: 14px; line-height: 2.0; color: var(–mist); margin-bottom: 24px; }
+.report-list { display: flex; flex-direction: column; gap: 12px; }
+.report-item { display: flex; align-items: flex-start; gap: 14px; padding: 14px 16px; background: rgba(15,30,53,0.5); border-radius: 4px; border: 1px solid rgba(200,151,58,0.1); }
+.report-icon { font-size: 18px; flex-shrink: 0; margin-top: 2px; }
+.report-title { font-size: 13px; font-weight: 500; color: var(–white); margin-bottom: 4px; }
+.report-desc { font-size: 12px; line-height: 1.7; color: var(–slate); }
+.platform-layers { display: flex; flex-direction: column; gap: 16px; }
+.layer { display: flex; gap: 20px; align-items: flex-start; padding: 20px; border: 1px solid rgba(109,181,212,0.15); border-radius: 4px; transition: border-color 0.3s; }
+.layer:hover { border-color: rgba(109,181,212,0.35); }
+.layer-num { font-family: var(–serif-en); font-size: 32px; font-weight: 300; color: var(–water); opacity: 0.4; line-height: 1; flex-shrink: 0; }
+.layer-title { font-size: 14px; font-weight: 500; margin-bottom: 8px; color: var(–white); }
+.layer-desc { font-size: 13px; line-height: 1.8; color: var(–mist); }
+
+/* POST EXAMPLES */
+#copy { padding: 120px 10vw; background: linear-gradient(180deg, var(–ink) 0%, var(–deep) 100%); }
+.copy-header { text-align: center; max-width: 560px; margin: 0 auto 64px; }
+.copy-header h2 { font-size: clamp(28px,3.5vw,48px); font-weight: 300; line-height: 1.4; margin-bottom: 16px; }
+.copy-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; max-width: 1100px; margin: 0 auto; }
+.copy-card { padding: 28px; border: 1px solid rgba(200,151,58,0.12); border-radius: 4px; background: rgba(11,17,32,0.7); }
+.copy-card-tag { font-size: 10px; letter-spacing: 0.2em; color: var(–water); margin-bottom: 12px; display: block; }
+.copy-post { font-size: 14px; line-height: 1.9; color: var(–white); margin-bottom: 16px; padding: 14px 16px; background: rgba(200,151,58,0.05); border-radius: 2px; border-left: 2px solid rgba(200,151,58,0.3); }
+.reply-char { font-size: 10px; letter-spacing: 0.2em; color: var(–teal); display: block; margin-bottom: 8px; }
+.reply-text { font-size: 13px; line-height: 1.9; color: var(–mist); font-style: italic; }
+
+/* TITLES */
+#titles { padding: 100px 10vw; background: var(–ink); }
+.titles-header { text-align: center; max-width: 480px; margin: 0 auto 56px; }
+.titles-header h2 { font-size: clamp(28px,3vw,44px); font-weight: 300; margin-bottom: 16px; }
+.titles-header p { font-size: 14px; line-height: 2.0; color: var(–mist); }
+.titles-track { display: flex; justify-content: center; gap: 0; flex-wrap: wrap; max-width: 960px; margin: 0 auto; }
+.title-step { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 24px 20px; min-width: 120px; position: relative; transition: transform 0.3s; opacity: 0; transform: translateY(20px); transition: opacity 0.5s ease, transform 0.5s ease; }
+.title-step.visible { opacity: 1; transform: translateY(0); }
+.title-step::after { content:’’; position:absolute; right:0; top:50%; width:1px; height:40%; background:rgba(200,151,58,0.15); transform:translateY(-50%); }
+.title-step:last-child::after { display:none; }
+.title-icon { font-size: 28px; }
+.title-name { font-size: 12px; font-weight: 500; color: var(–white); text-align: center; line-height: 1.4; }
+.title-cond { font-size: 10px; letter-spacing: 0.1em; color: var(–slate); text-align: center; }
+.title-special { text-align:center; margin-top:32px; padding:20px 28px; border:1px solid rgba(200,151,58,0.3); border-radius:4px; background:rgba(200,151,58,0.04); display:inline-block; }
+.title-special-label { font-size:10px; letter-spacing:0.25em; color:var(–gold); display:block; margin-bottom:8px; }
+.title-special-name { font-size:18px; font-weight:500; color:var(–gold2); margin-bottom:6px; }
+.title-special-desc { font-size:12px; color:var(–mist); line-height:1.7; }
+
+/* SPONSOR */
+#sponsor { padding: 100px 10vw; background: linear-gradient(180deg, var(–ink) 0%, var(–deep) 100%); }
+.sponsor-inner { max-width: 700px; margin: 0 auto; text-align: center; }
+.sponsor-inner h2 { font-size: clamp(26px,3vw,40px); font-weight: 300; margin-bottom: 20px; }
+.sponsor-inner h2 em { font-style:italic; color:var(–gold2); font-family:var(–serif-en); }
+.sponsor-inner p { font-size:14px; line-height:2.1; color:var(–mist); margin-bottom:32px; }
+.sponsor-cta { display:inline-flex; align-items:center; gap:10px; padding:14px 36px; border:1px solid var(–gold); color:var(–gold); text-decoration:none; font-size:13px; letter-spacing:0.12em; border-radius:2px; transition:background 0.2s, color 0.2s; }
+.sponsor-cta:hover { background:var(–gold); color:var(–ink); }
+
+/* CTA */
+#cta { padding: 120px 10vw; text-align: center; position: relative; background: var(–ink); }
+#cta::before { content:’’; position:absolute; inset:0; background:radial-gradient(ellipse 60% 60% at 50% 50%, rgba(200,151,58,0.05) 0%, transparent 70%); pointer-events:none; }
+#cta h2 { font-size: clamp(36px,5vw,72px); font-weight: 300; line-height: 1.3; margin-bottom: 24px; }
+#cta h2 em { font-style:italic; color:var(–gold2); font-family:var(–serif-en); }
+#cta p { font-size:15px; line-height:2.0; color:var(–mist); margin-bottom:48px; }
+.cta-actions { display:flex; gap:20px; justify-content:center; flex-wrap:wrap; }
+.cta-label { font-size:10px; letter-spacing:0.4em; color:var(–slate); display:block; margin-bottom:24px; }
+
+footer { padding: 48px 10vw; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; border-top:1px solid rgba(200,151,58,0.1); background: var(–ink); }
+.footer-brand { font-size:12px; letter-spacing:0.2em; color:var(–slate); }
+.footer-links { display:flex; gap:24px; }
+.footer-links a { font-size:11px; color:var(–slate); text-decoration:none; letter-spacing:0.1em; transition:color 0.2s; }
+.footer-links a:hover { color:var(–mist); }
+.footer-copy { font-size:11px; color:rgba(136,153,170,0.5); letter-spacing:0.1em; }
+
+@media (max-width: 768px) {
+nav { padding: 18px 24px; }
+.nav-links { display: none; }
+#origin { padding: 80px 6vw; }
+.origin-inner { grid-template-columns: 1fr; gap: 40px; }
+#quests, #characters, #reports, #copy { padding: 80px 6vw; }
+.reports-inner { grid-template-columns: 1fr; gap: 48px; }
+.contest-flow { grid-template-columns: repeat(2,1fr); }
+.hero-stats { gap: 28px; }
+}
+</style>
+
+</head>
+<body>
+
+<nav id="navbar">
+  <a href="#" class="nav-logo">YANAGAWA QUEST</a>
+  <ul class="nav-links">
+    <li><a href="#quests">クエスト</a></li>
+    <li><a href="#characters">案内人</a></li>
+    <li><a href="#reports">レポート</a></li>
+    <li><a href="#copy">投稿例</a></li>
+    <li><a href="#titles">称号</a></li>
+  </ul>
+  <a href="#cta" class="nav-cta">参加する</a>
+</nav>
+
+<!-- HERO -->
+
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-water"></div>
+  <div class="hero-badge"><span></span>YANAGAWA MACHI APP — 2026 LAUNCH</div>
+  <p class="hero-sub">水 の 都 の 隠 さ れ た 物 語 を 、 あ な た が 発 見 す る</p>
+  <h1 class="hero-title">柳川を、</h1>
+  <p class="hero-title2">冒険しよう。</p>
+  <p class="hero-desc">
+    930kmの掘割、1500年の歴史、有明海の命——<br>
+    <strong>誰も知らない柳川が、まだそこにある。</strong><br><br>
+    投稿すると立花宗茂・白秋少年・ワラスボたちが直接返信してくる。<br>
+    クエストをクリアして、あなただけの称号を手に入れろ。
+  </p>
+  <div class="hero-actions">
+    <a href="#quests" class="btn-primary">
+      クエストを見る
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+    </a>
+    <a href="#characters" class="btn-ghost">案内人を知る →</a>
+  </div>
+  <div class="hero-stats">
+    <div class="stat-item"><span class="stat-num">930</span><span class="stat-label">KM OF CANALS</span></div>
+    <div class="stat-item"><span class="stat-num">11</span><span class="stat-label">AI CHARACTERS</span></div>
+    <div class="stat-item"><span class="stat-num">∞</span><span class="stat-label">DISCOVERIES</span></div>
+  </div>
+</section>
+
+<!-- ORIGIN -->
+
+<section id="origin">
+  <div class="origin-inner">
+    <div class="origin-text reveal">
+      <div class="section-label">01 ORIGIN STORY</div>
+      <h2>なぜ、<em>このアプリを</em><br>作ったのか</h2>
+      <p>柳川には世界レベルの素材がある。930kmの掘割、立花宗茂の奇跡、北原白秋の詩、有明海の固有種。それでも、まだ多くの人に届いていない。</p>
+      <p>素材はあるのに、街への愛着を育てる仕組みがなかった。このアプリは、その溝を埋めるために生まれた。</p>
+    </div>
+    <div class="origin-cards">
+      <div class="origin-card">
+        <span class="origin-card-num">01</span>
+        <h3>掘割の写真を撮った観光客が<br>「誰にも届かない」で帰っていく</h3>
+        <p>SNSに投稿しても柳川との関係は一度きり。帰宅後に繋がる仕組みがなかった。</p>
+      </div>
+      <div class="origin-card">
+        <span class="origin-card-num">02</span>
+        <h3>自治体アプリの平均利用率が<br>たった11%という現実</h3>
+        <p>義務感で使うものは続かない。9割の市民に届いていないアプリに意味はない。</p>
+      </div>
+      <div class="origin-card">
+        <span class="origin-card-num">03</span>
+        <h3>立花宗茂の「奇跡の帰還」を<br>知らずに御花を通り過ぎる観光客</h3>
+        <p>世界レベルの物語があるのに、語る仕組みがない。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- QUESTS -->
+
+<section id="quests">
+  <div class="quests-header reveal">
+    <div class="section-label" style="justify-content:center">02 QUESTS</div>
+    <h2>柳川クエスト</h2>
+    <p>GPS不要。テキストで投稿するだけ。掘丸AIが読んで「達成」を判定します。柳川にいなくても参加できます。クリアすると称号を獲得。</p>
+  </div>
+
+  <div class="quest-list">
+
+```
+<div class="quest-item">
+  <div class="quest-num">01</div>
+  <div class="quest-body">
+    <div class="quest-tags">
+      <span class="quest-tag teal">掘割 · 日常</span>
+      <span class="quest-tag">担当：柳の木</span>
+    </div>
+    <h3 class="quest-title">欄干橋の柳の木の秘密</h3>
+    <p class="quest-desc">欄干橋のそばに立つ古い柳の木。根元をよく見てみて。長い時間をかけて刻まれたものがあるはずだよ。見つけたら言葉で教えて。</p>
+    <div class="quest-rewards">
+      <span class="quest-reward">称号「柳川の探偵」</span>
+      <span class="quest-reward">柳の木から特別返信</span>
+    </div>
+    <div class="quest-quote">
+      <span class="quest-quote-author">柳の木より</span>
+      <p>「僕はここで何十年も待ってる。気づいてくれる人を、ずっと待ってる。」</p>
+    </div>
+  </div>
+  <div class="quest-arrow"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1" viewBox="0 0 24 24" color="#c8973a"><path d="M7 17L17 7M7 7h10v10"/></svg></div>
+</div>
+
+<div class="quest-item">
+  <div class="quest-num">02</div>
+  <div class="quest-body">
+    <div class="quest-tags">
+      <span class="quest-tag water">有明海 · グルメ</span>
+      <span class="quest-tag">担当：ワラスボ</span>
+    </div>
+    <h3 class="quest-title">有明海の珍味チャレンジ</h3>
+    <p class="quest-desc">ワラスボか、メカジャか、クツゾコか、エツか。有明海の珍味を一つ食べた勇者を待ってる。食レポを投稿してくれ。</p>
+    <div class="quest-rewards">
+      <span class="quest-reward">称号「有明海の勇者」</span>
+      <span class="quest-reward">ワラスボから特別返信</span>
+    </div>
+    <div class="quest-quote">
+      <span class="quest-quote-author">ワラスボより</span>
+      <p>「見た目で引かんでほしかけど、まあ最初は仕方ない。一口食べたら忘れられんくなるとよ。」</p>
+    </div>
+  </div>
+  <div class="quest-arrow"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1" viewBox="0 0 24 24" color="#c8973a"><path d="M7 17L17 7M7 7h10v10"/></svg></div>
+</div>
+
+<div class="quest-item">
+  <div class="quest-num">03</div>
+  <div class="quest-body">
+    <div class="quest-tags">
+      <span class="quest-tag teal">朝 · 季節</span>
+      <span class="quest-tag">担当：川霧</span>
+    </div>
+    <h3 class="quest-title">朝霧の掘割を見つけよう</h3>
+    <p class="quest-desc">日の出から1時間以内。それが私に会える唯一の時間。朝の掘割に来て、見えたものを言葉にして。</p>
+    <div class="quest-rewards">
+      <span class="quest-reward">称号「早起きの水人」</span>
+      <span class="quest-reward">川霧から特別返信</span>
+    </div>
+    <div class="quest-quote">
+      <span class="quest-quote-author">川霧より</span>
+      <p>「この時間に来てくれた人だけが知っている柳川がある。」</p>
+    </div>
+  </div>
+  <div class="quest-arrow"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1" viewBox="0 0 24 24" color="#c8973a"><path d="M7 17L17 7M7 7h10v10"/></svg></div>
+</div>
+
+<div class="quest-item">
+  <div class="quest-num">04</div>
+  <div class="quest-body">
+    <div class="quest-tags">
+      <span class="quest-tag">歴史 · 文化</span>
+      <span class="quest-tag">担当：立花宗茂</span>
+    </div>
+    <h3 class="quest-title">宗茂公の輪貫文を探せ</h3>
+    <p class="quest-desc">三柱神社か立花家史料館に行けば、あの輪貫文（月輪紋）に会える。我が紋だ。見つけたら報告せよ。</p>
+    <div class="quest-rewards">
+      <span class="quest-reward">称号「立花の家臣」</span>
+      <span class="quest-reward">立花宗茂から特別返信</span>
+    </div>
+    <div class="quest-quote">
+      <span class="quest-quote-author">立花宗茂より</span>
+      <p>「あの紋を見つけた者には、柳川の深みが少しだけ見える。それが第一歩だ。」</p>
+    </div>
+  </div>
+  <div class="quest-arrow"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1" viewBox="0 0 24 24" color="#c8973a"><path d="M7 17L17 7M7 7h10v10"/></svg></div>
+</div>
+
+<div class="quest-item">
+  <div class="quest-num">05</div>
+  <div class="quest-body">
+    <div class="quest-tags">
+      <span class="quest-tag">詩 · 日常</span>
+      <span class="quest-tag">担当：白秋少年</span>
+    </div>
+    <h3 class="quest-title">白秋の通学路を歩こう</h3>
+    <p class="quest-desc">沖端から伝習館中学まで、僕が毎日歩いた道。春ならからたちの花が咲いてるかもしれない。歩いてみて。</p>
+    <div class="quest-rewards">
+      <span class="quest-reward">称号「白秋の弟子」</span>
+      <span class="quest-reward">白秋少年から特別返信</span>
+    </div>
+    <div class="quest-quote">
+      <span class="quest-quote-author">白秋少年より</span>
+      <p>「その道を歩いてくれる人がいる。それだけで、柳川はまだ詩になれる気がする。」</p>
+    </div>
+  </div>
+  <div class="quest-arrow"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1" viewBox="0 0 24 24" color="#c8973a"><path d="M7 17L17 7M7 7h10v10"/></svg></div>
+</div>
+
+<div class="quest-item">
+  <div class="quest-num">★</div>
+  <div class="quest-body">
+    <div class="quest-tags">
+      <span class="quest-tag teal">常設 · 修繕報告</span>
+      <span class="quest-tag">担当：掘割の水</span>
+    </div>
+    <h3 class="quest-title">掘割を守る旦那衆になれ</h3>
+    <p class="quest-desc">930kmの水路は、あなたの目がなければ守れない。掘割や水路のひび・詰まり・損傷を発見したら報告せよ。場所・規模・状況を添えること。この機能は無償で保全情報として共有されます。</p>
+    <div class="quest-rewards">
+      <span class="quest-reward">称号「掘割の守り人」</span>
+      <span class="quest-reward">保全情報として共有</span>
+    </div>
+    <div class="quest-quote">
+      <span class="quest-quote-author">掘割の水より</span>
+      <p>「江戸の旦那衆は自らの財で水路を整えた。令和の旦那衆は、スマホ一枚でそれができる。あなたが気づかなければ、誰も気づかなかった。」</p>
+    </div>
+  </div>
+  <div class="quest-arrow"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1" viewBox="0 0 24 24" color="#c8973a"><path d="M7 17L17 7M7 7h10v10"/></svg></div>
+</div>
+```
+
+  </div>
+</section>
+
+<!-- CONTEST -->
+
+<section id="contest">
+  <div class="contest-inner">
+    <div class="section-label">02+ QUEST CONTEST</div>
+    <h2>今週のクエストを、<em>市民が作る</em></h2>
+    <p>毎週テーマが出題されます。あなたのクエスト案を投稿してください。締切後に掘丸が全ての案を読んでベストを一つ選び、翌週のクエストになります。採用された人には称号「令和の旦那衆」が贈られます。</p>
+    <div class="contest-flow reveal">
+      <div class="flow-step">
+        <div class="flow-step-num">STEP 01</div>
+        <div class="flow-step-title">テーマが出題される</div>
+        <div class="flow-step-desc">毎週スポンサーがテーマを設定。例：「柳川で誰も知らない場所」</div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step-num">STEP 02</div>
+        <div class="flow-step-title">クエスト案を投稿</div>
+        <div class="flow-step-desc">あなたのアイデアを自由に投稿。他の人の案は見えない設計です</div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step-num">STEP 03</div>
+        <div class="flow-step-title">掘丸が全案を選定</div>
+        <div class="flow-step-desc">締切後に掘丸AIが全提案を読んでベスト1案を選び、選んだ理由を公開</div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step-num">STEP 04</div>
+        <div class="flow-step-title">翌週のクエストに</div>
+        <div class="flow-step-desc">採用されたクエストが翌週から公開。提案者に称号「令和の旦那衆」</div>
+      </div>
+    </div>
+    <div class="contest-note reveal">他の人の案は一切見えない設計です。自分のアイデアが他者に影響されず、純粋な発想で提案できます。</div>
+  </div>
+</section>
+
+<!-- CHARACTERS -->
+
+<section id="characters">
+  <div class="chars-header reveal">
+    <div class="section-label">03 AI CHARACTERS</div>
+    <h2>11体の案内人</h2>
+    <p>投稿のタグと内容によって、異なるキャラクターが返信します。全員が柳川の歴史・文化・産業を実際に知っている「生き証人」として、あなたの言葉に応えます。</p>
+  </div>
+  <div class="chars-grid">
+    <div class="char-card">
+      <h3 class="char-name">掘丸（ほりまる）</h3>
+      <span class="char-role">総合案内人 · 全タグ対応</span>
+      <p class="char-desc">掘割の精霊。どんな投稿にも反応する柳川の全知識を持つ案内人。毎回異なる切り口で、あなたの投稿の言葉を必ず拾って返す。</p>
+      <p class="char-quote">「930kmのうち、まだ名前がついていない水路がある。あなたの写真が、その場所に初めて言葉を与えるかもしれない。」</p>
+    </div>
+    <div class="char-card">
+      <h3 class="char-name">立花宗茂</h3>
+      <span class="char-role">歴史 · 御花 · 武将タグ</span>
+      <p class="char-desc">関ヶ原で唯一旧領に返り咲いた柳川初代藩主。歴史・文化タグの投稿に凛とした武将口調で反応する。</p>
+      <p class="char-quote">「あの掘割は我らが命をかけて守ったものだ。汝が今もその水路を歩いてくれること、嬉しく思う。」</p>
+    </div>
+    <div class="char-card">
+      <h3 class="char-name">誾千代（ぎんちよ）</h3>
+      <span class="char-role">歴史 · 文化タグ</span>
+      <p class="char-desc">7歳で城主になった立花家の女当主。一級史料で確認できる日本唯一の女城主として、女性の視点で柳川を語る。</p>
+      <p class="char-quote">「この街の水は、昔から女たちの暮らしも支えてきた。あなたが今ここにいること、私には意味がある。」</p>
+    </div>
+    <div class="char-card">
+      <h3 class="char-name">白秋少年</h3>
+      <span class="char-role">文化 · 詩 · 日常タグ</span>
+      <p class="char-desc">北原白秋の少年期。家が没落する前の感受性豊かな16歳。柳川の風景を詩的に語り、掘割の景色を「僕の記憶」として話す。</p>
+      <p class="char-quote">「この光の揺れる水面を、僕も何度も眺めた。水郷柳河は、僕の詩歌の母體だから。」</p>
+    </div>
+    <div class="char-card">
+      <h3 class="char-name">ムツゴロウ</h3>
+      <span class="char-role">有明海 · 自然タグ</span>
+      <p class="char-desc">有明海の干潟の主。絶滅危惧種として誇りを持ちながら、のんびりした九州弁で話す。目が頭の上に突出している。</p>
+      <p class="char-quote">「泥の上ば歩いてみてくれたとか。有明海の気持ちが少しわかってきたかんもね。」</p>
+    </div>
+    <div class="char-card">
+      <h3 class="char-name">ワラスボ</h3>
+      <span class="char-role">有明海 · グルメタグ</span>
+      <p class="char-desc">目が退化してほぼ口だけの顔。見た目インパクト抜群でバズ担当。自虐も交えながら有明海の魅力を語る。</p>
+      <p class="char-quote">「見た目で引かんでほしかけど、まあ最初は仕方ない。食べてくれてよかったばい。」</p>
+    </div>
+    <div class="char-card">
+      <h3 class="char-name">うなぎ</h3>
+      <span class="char-role">グルメタグ専門</span>
+      <p class="char-desc">せいろ蒸しの主役。鉢巻きの職人。寡黙で一言が深い。1681年創業の食文化を誇りとして語る。</p>
+      <p class="char-quote">「タレをかけてから蒸す。それだけのことに、何百年もかかってる。」</p>
+    </div>
+    <div class="char-card">
+      <h3 class="char-name">川霧</h3>
+      <span class="char-role">朝 · 季節 · 日常タグ</span>
+      <p class="char-desc">朝の掘割に漂う霧の精。詩的で静かな存在。早朝・季節の投稿に短い言葉で応える。</p>
+      <p class="char-quote">「この時間に来てくれた人だけが知っている柳川がある。」</p>
+    </div>
+    <div class="char-card">
+      <h3 class="char-name">柳の木</h3>
+      <span class="char-role">掘割 · 日常タグ</span>
+      <p class="char-desc">欄干橋のそばに立つ古い柳の木。掘割沿いで全てを見てきた穏やかな語り部。</p>
+      <p class="char-quote">「僕はここで何十年も待ってる。掘割を見に来てくれる人を、ずっと待ってる。」</p>
+    </div>
+    <div class="char-card">
+      <h3 class="char-name">さげもんの鞠</h3>
+      <span class="char-role">さげもん · 季節タグ</span>
+      <p class="char-desc">ひな祭りの吊り下げ飾り。一針ごとに子どもの健康を祈って作られた季節の文化を語る。</p>
+      <p class="char-quote">「このさげもんには願いが込められてる。あなたもどうか、幸せでいてね。」</p>
+    </div>
+    <div class="char-card">
+      <h3 class="char-name">掘割の水</h3>
+      <span class="char-role">修繕報告タグ専担</span>
+      <p class="char-desc">全ての歴史を知る静かな存在。修繕報告の投稿にだけ現れ、報告者への静かな感謝を伝える。</p>
+      <p class="char-quote">「あなたが気づいてくれた。それが、この水路をもう少し長く生かす。」</p>
+    </div>
+  </div>
+</section>
+
+<!-- REPORTS -->
+
+<section id="reports">
+  <div class="reports-inner">
+    <div class="reports-text reveal">
+      <div class="section-label">04 DAILY REPORTS</div>
+      <h2>投稿が積み重なるほど<br><strong>柳川が見えてくる</strong></h2>
+      <p>市民と観光客の投稿をもとに、掘丸とキャラクターたちが柳川のレポートを自動生成します。毎日・毎週・毎月・季節ごと・年に1回。</p>
+      <div class="report-list">
+        <div class="report-item">
+          <div class="report-icon">📅</div>
+          <div><div class="report-title">日報（毎日）</div><div class="report-desc">川霧が天気と朝の空気、掘丸が今日の総括、宗茂が歴史文化、白秋が季節、ワラスボがグルメを担当</div></div>
+        </div>
+        <div class="report-item">
+          <div class="report-icon">📊</div>
+          <div><div class="report-title">週報（毎週）</div><div class="report-desc">今週の投稿傾向・修繕状況・今週の心に残った投稿をキャラが選ぶ</div></div>
+        </div>
+        <div class="report-item">
+          <div class="report-icon">📆</div>
+          <div><div class="report-title">月報（毎月）</div><div class="report-desc">月間の観光動向・柳川の変化・修繕の進捗を誾千代・掘丸・掘割の水が語る</div></div>
+        </div>
+        <div class="report-item">
+          <div class="report-icon">🌸</div>
+          <div><div class="report-title">季節報（年4回）</div><div class="report-desc">春夏秋冬それぞれの柳川の魅力・祭り・旬の食を全キャラ総出で描く</div></div>
+        </div>
+        <div class="report-item">
+          <div class="report-icon">🏮</div>
+          <div><div class="report-title">年報（年1回）</div><div class="report-desc">1年間の柳川の記録。街がどう変わったかを掘丸・宗茂・白秋少年が振り返る</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="platform-layers">
+      <div class="section-label" style="margin-bottom:24px">データとして積み重なる</div>
+      <div class="layer reveal">
+        <div class="layer-num">1</div>
+        <div><div class="layer-title">楽しい観光・地域アプリ</div><div class="layer-desc">市民と観光客が柳川を投稿して、キャラクターが返信して、クエストをクリアする。入口はエンタメ。</div></div>
+      </div>
+      <div class="layer reveal" style="transition-delay:0.1s">
+        <div class="layer-num">2</div>
+        <div><div class="layer-title">掘割の保全・地域の声を集める</div><div class="layer-desc">修繕報告・クエスト・投稿から、柳川の課題や声が自然と集まる仕組み。</div></div>
+      </div>
+      <div class="layer reveal" style="transition-delay:0.2s">
+        <div class="layer-num">3</div>
+        <div><div class="layer-title">柳川の需要と変化を可視化する</div><div class="layer-desc">1年分のデータが溜まると、観光客の行動・市民の関心・街の変化が少しずつ見えてくる。</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- POST EXAMPLES -->
+
+<section id="copy">
+  <div class="copy-header reveal">
+    <div class="section-label" style="justify-content:center">05 POST EXAMPLES</div>
+    <h2>こんな投稿に、<br>キャラが返信する</h2>
+  </div>
+  <div class="copy-grid">
+    <div class="copy-card">
+      <span class="copy-card-tag">掘割 · 日常</span>
+      <p class="copy-post">「朝6時の掘割、霧の中を川下りしてきた。船頭さんが無言で竿をさしてた」</p>
+      <span class="reply-char">掘丸より</span>
+      <p class="reply-text">「船頭が黙ってるのは、この時間の掘割が自分で語るからだよ。」</p>
+    </div>
+    <div class="copy-card">
+      <span class="copy-card-tag">歴史 · 文化</span>
+      <p class="copy-post">「御花に来た。藩主の末裔が今も経営しているって知らなかった」</p>
+      <span class="reply-char">立花宗茂より</span>
+      <p class="reply-text">「関ヶ原で全てを失っても、子孫がこの地を守り続けた。それが立花の誇りだ。」</p>
+    </div>
+    <div class="copy-card">
+      <span class="copy-card-tag">有明海 · グルメ</span>
+      <p class="copy-post">「ワラスボの干物、食べてみた。顔が怖すぎて一瞬ためらったけど美味しかった」</p>
+      <span class="reply-char">ワラスボより</span>
+      <p class="reply-text">「一瞬ためらった、ってなんか引っかかるけどな。まあ食べてくれてよかったばい。」</p>
+    </div>
+    <div class="copy-card">
+      <span class="copy-card-tag">詩 · 日常</span>
+      <p class="copy-post">「白秋生家のそばを通ったら、掘割に光が揺れてた」</p>
+      <span class="reply-char">白秋少年より</span>
+      <p class="reply-text">「その光の揺れ方、僕も何度も眺めた。水郷柳河は、僕の詩歌の母體だから。」</p>
+    </div>
+    <div class="copy-card">
+      <span class="copy-card-tag">修繕報告</span>
+      <p class="copy-post">「欄干橋近くの護岸、一部崩れてる。規模は小。気になったので報告します」</p>
+      <span class="reply-char">掘割の水より</span>
+      <p class="reply-text">「あなたが気づいてくれた。それが、この水路をもう少し長く生かす。」</p>
+    </div>
+    <div class="copy-card">
+      <span class="copy-card-tag">朝 · 季節</span>
+      <p class="copy-post">「柳川来たけど雨で観光できなかった。でも掘割の雨音が好きだった」</p>
+      <span class="reply-char">川霧より</span>
+      <p class="reply-text">「雨の日の掘割は、晴れた日より深く見える。」</p>
+    </div>
+  </div>
+</section>
+
+<!-- TITLES -->
+
+<section id="titles">
+  <div class="titles-header reveal">
+    <div class="section-label" style="justify-content:center">06 TITLES</div>
+    <h2>称号システム</h2>
+    <p>投稿やいいねが積み重なると、称号が上がっていきます。数字は表示しません。柳川と関わり続けることが、自然と形になる仕組みです。</p>
+  </div>
+  <div class="titles-track">
+    <div class="title-step"><span class="title-icon">🚣</span><div class="title-name">見習い船頭</div><div class="title-cond">初回投稿</div></div>
+    <div class="title-step" style="transition-delay:0.08s"><span class="title-icon">📖</span><div class="title-name">掘割の語り部</div><div class="title-cond">投稿を続けると</div></div>
+    <div class="title-step" style="transition-delay:0.16s"><span class="title-icon">🎋</span><div class="title-name">白秋の弟子</div><div class="title-cond">さらに投稿すると</div></div>
+    <div class="title-step" style="transition-delay:0.24s"><span class="title-icon">🔧</span><div class="title-name">掘割の守り人</div><div class="title-cond">修繕報告で</div></div>
+    <div class="title-step" style="transition-delay:0.32s"><span class="title-icon">👑</span><div class="title-name">柳川の旦那衆</div><div class="title-cond">投稿を続けると</div></div>
+    <div class="title-step" style="transition-delay:0.40s"><span class="title-icon">💎</span><div class="title-name">水の詩人</div><div class="title-cond">いいねが集まると</div></div>
+  </div>
+  <div style="text-align:center;margin-top:40px">
+    <div class="title-special reveal">
+      <span class="title-special-label">SPECIAL TITLE</span>
+      <div class="title-special-name">🌊 令和の旦那衆</div>
+      <div class="title-special-desc">クエストコンテストで採用された提案者に贈られる特別称号。<br>江戸時代に自ら財を出して柳川を整えた旦那衆にちなむ。</div>
+    </div>
+  </div>
+</section>
+
+<!-- SPONSOR -->
+
+<section id="sponsor">
+  <div class="sponsor-inner">
+    <div class="section-label" style="justify-content:center">07 SPONSORED QUESTS</div>
+    <h2>クエストスポンサー、<em>募集中</em></h2>
+    <p>地元の店舗・企業がクエストのテーマを設定できます。市民が案を考え、掘丸が選び、翌週のクエストになる——広告ではなく、柳川の物語になる集客のかたち。</p>
+    <a href="#cta" class="sponsor-cta">
+      スポンサーとして参加する
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </a>
+  </div>
+</section>
+
+<!-- CTA -->
+
+<section id="cta">
+  <span class="cta-label reveal">YANAGAWA QUEST — JOIN US</span>
+  <h2 class="reveal">柳川を、<br><em>一緒に育てよう。</em></h2>
+  <p class="reveal">クエストに参加するのに、特別な理由はいらない。<br>「面白そう」、それだけで十分です。</p>
+  <div class="cta-actions reveal">
+    <a href="#" class="btn-primary">
+      アプリを使ってみる
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </a>
+    <a href="#" class="btn-ghost">資料を見る →</a>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-brand">柳川まちアプリ  ©2026</div>
+  <div class="footer-links">
+    <a href="#">プライバシーポリシー</a>
+    <a href="#">利用規約</a>
+    <a href="#">お問い合わせ</a>
+  </div>
+  <div class="footer-copy">Powered by Claude API</div>
+</footer>
+
+<script>
+  // Navbar scroll
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => { navbar.classList.toggle('scrolled', window.scrollY > 60); });
+
+  // Scroll reveal
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
+  }, { threshold: 0.05, rootMargin: '0px 0px -40px 0px' });
+
+  document.querySelectorAll('.reveal, .origin-card, .quest-item, .char-card, .copy-card, .layer, .title-step, .flow-step').forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
